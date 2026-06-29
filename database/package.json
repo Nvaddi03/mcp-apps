@@ -1,0 +1,19 @@
+{
+  "name": "@mcp-chat/database",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Shared SQLite database for the Marketing Intelligence Platform",
+  "scripts": {
+    "setup": "tsx seed.ts",
+    "reset": "rm -f marketing.db && tsx seed.ts"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/node": "^22.14.1",
+    "tsx": "^4.19.4",
+    "typescript": "^5.7.3"
+  }
+}

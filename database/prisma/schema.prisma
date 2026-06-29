@@ -1,0 +1,188 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./marketing.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ═══════════════════════════════════════════════════════════
+// CORE MARKETING DATA
+// ═══════════════════════════════════════════════════════════
+
+model Channel {
+  id            String     @id @default(uuid())
+  name          String     @unique
+  platform      String
+  icon          String
+  color         String
+  monthlyBudget Float
+  campaigns     Campaign[]
+  createdAt     DateTime   @default(now())
+}
+
+model Client {
+  id              String          @id @default(uuid())
+  name            String
+  industry        String
+  tier            String
+  monthlyRetainer Float
+  campaigns       Campaign[]
+  contacts        ClientContact[]
+  createdAt       DateTime        @default(now())
+}
+
+model ClientContact {
+  id       String @id @default(uuid())
+  client   Client @relation(fields: [clientId], references: [id])
+  clientId String
+  name     String
+  email    String
+  role     String
+}
+
+model Campaign {
+  id             String        @id @default(uuid())
+  name           String
+  objective      String
+  status         String        @default("active")
+  channel        Channel       @relation(fields: [channelId], references: [id])
+  channelId      String
+  client         Client        @relation(fields: [clientId], references: [id])
+  clientId       String
+  totalBudget    Float
+  dailyBudget    Float
+  startDate      DateTime
+  endDate        DateTime?
+  targetAudience String?
+  adSets         AdSet[]
+  dailyMetrics   DailyMetric[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model AdSet {
+  id           String        @id @default(uuid())
+  name         String
+  campaign     Campaign      @relation(fields: [campaignId], references: [id])
+  campaignId   String
+  status       String        @default("active")
+  budget       Float
+  targeting    String?
+  creatives    Creative[]
+  dailyMetrics DailyMetric[]
+  createdAt    DateTime      @default(now())
+}
+
+model Creative {
+  id       String @id @default(uuid())
+  name     String
+  type     String
+  headline String?
+  adSet    AdSet  @relation(fields: [adSetId], references: [id])
+  adSetId  String
+  status   String @default("active")
+}
+
+model DailyMetric {
+  id          String   @id @default(uuid())
+  date        DateTime
+  campaign    Campaign @relation(fields: [campaignId], references: [id])
+  campaignId  String
+  adSet       AdSet?   @relation(fields: [adSetId], references: [id])
+  adSetId     String?
+  spend       Float
+  impressions Int
+  clicks      Int
+  conversions Int
+  revenue     Float
+  ctr         Float
+  cpc         Float
+  cpa         Float
+  roas        Float
+  cpm         Float
+
+  @@unique([date, campaignId, adSetId])
+}
+
+// ═══════════════════════════════════════════════════════════
+// BUDGET & FINANCIAL
+// ═══════════════════════════════════════════════════════════
+
+model Budget {
+  id        String   @id @default(uuid())
+  month     String
+  channelId String
+  allocated Float
+  spent     Float
+  remaining Float
+  pacing    String
+  updatedAt DateTime @updatedAt
+}
+
+// ═══════════════════════════════════════════════════════════
+// TEAM & WORKFLOW
+// ═══════════════════════════════════════════════════════════
+
+model Team {
+  id      String       @id @default(uuid())
+  name    String
+  members TeamMember[]
+}
+
+model TeamMember {
+  id       String @id @default(uuid())
+  name     String
+  email    String @unique
+  role     String
+  title    String
+  team     Team   @relation(fields: [teamId], references: [id])
+  teamId   String
+  avatar   String?
+  tasks    Task[]
+  capacity Int    @default(40)
+}
+
+model Project {
+  id          String    @id @default(uuid())
+  name        String
+  description String?
+  status      String    @default("active")
+  startDate   DateTime
+  endDate     DateTime?
+  tasks       Task[]
+  createdAt   DateTime  @default(now())
+}
+
+model Task {
+  id             String      @id @default(uuid())
+  title          String
+  description    String?
+  status         String      @default("todo")
+  priority       String      @default("medium")
+  assignee       TeamMember? @relation(fields: [assigneeId], references: [id])
+  assigneeId     String?
+  project        Project     @relation(fields: [projectId], references: [id])
+  projectId      String
+  dueDate        DateTime?
+  tags           String?
+  estimatedHours Float?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
+
+// ═══════════════════════════════════════════════════════════
+// REPORTS & EXPORTS
+// ═══════════════════════════════════════════════════════════
+
+model Report {
+  id         String   @id @default(uuid())
+  name       String
+  type       String
+  parameters String
+  format     String   @default("csv")
+  status     String   @default("ready")
+  filePath   String?
+  createdAt  DateTime @default(now())
+}

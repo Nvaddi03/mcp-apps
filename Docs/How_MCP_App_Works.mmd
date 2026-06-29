@@ -1,0 +1,33 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant Chat as Chat UI<br/>(Host)
+    participant LLM as LLM Classifier<br/>(GPT-4o-mini)
+    participant Client as MCP Client
+    participant Server as Marketing<br/>MCP Server
+    participant DB as SQLite DB<br/>(Prisma)
+    participant Bridge as App Bridge
+    participant Iframe as Sandboxed<br/>iframe
+
+    User->>Chat: "show marketing KPIs for last month"
+    Chat->>LLM: classify intent + extract args
+    LLM-->>Chat: { tool: "get-marketing-kpis",<br/>args: { period: "last_month" } }
+    Note over Chat: Args Normalizer verifies<br/>period + chart type
+
+    Chat->>Client: invokeTool("get-marketing-kpis", args)
+    Client->>Server: JSON-RPC: tools/call
+    Server->>DB: Prisma query<br/>(campaigns, spend, conversions)
+    DB-->>Server: aggregated KPI rows
+    Server-->>Client: { text, _meta.ui.resourceUri }
+    Client-->>Chat: tool result
+
+    Chat->>Chat: Render text summary
+    Chat->>Client: resources/read(ui://get-marketing-kpis/mcp-app.html)
+    Client->>Server: JSON-RPC: resources/read
+    Server-->>Client: HTML bundle (single-file)
+    Client-->>Bridge: mount iframe with HTML
+
+    Bridge->>Iframe: srcdoc = HTML,<br/>sandbox = allow-scripts
+    Iframe->>Bridge: postMessage: getToolPayload
+    Bridge-->>Iframe: { args, result }
+    Iframe->>User: 🎨 Interactive dashboard<br/>with CAC / ROAS / charts

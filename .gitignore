@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-server/
+
+# Environment files (keep keys out of git)
+.env
+.env.local
+.env.*.local
+
+# SQLite WAL / shared-memory files (the .db itself is committed for demo data)
+*.db-shm
+*.db-wal
+
+# macOS
+.DS_Store
+
+# Editor
+.vscode/settings.json
+*.swp

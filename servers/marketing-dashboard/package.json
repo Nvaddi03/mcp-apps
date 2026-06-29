@@ -1,0 +1,39 @@
+{
+  "name": "@mcp-chat/marketing-dashboard",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Marketing Dashboard MCP App Server — interactive KPI dashboard with charts",
+  "scripts": {
+    "build": "tsc --noEmit && tsc -p tsconfig.server.json && cross-env INPUT=mcp-app.html vite build",
+    "start": "concurrently \"cross-env NODE_ENV=development INPUT=mcp-app.html vite build --watch\" \"tsx watch main.ts\"",
+    "start:http": "npm start",
+    "start:stdio": "tsx main.ts --stdio"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.1.2",
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "better-sqlite3": "^11.7.0",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.14.1",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.4.1",
+    "chart.js": "^4.4.8",
+    "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3",
+    "react": "^18.3.1",
+    "react-chartjs-2": "^5.3.0",
+    "react-dom": "^18.3.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.3.1",
+    "vite-plugin-singlefile": "^2.0.3"
+  }
+}

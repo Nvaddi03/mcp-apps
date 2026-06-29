@@ -1,0 +1,23 @@
+{
+  "name": "mcp-chat-platform",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "MCP Chat Platform — a chat host with interactive MCP App support (official spec)",
+  "private": true,
+  "scripts": {
+    "install:all": "npm install && cd servers/marketing-dashboard && npm install && cd ../weather-app && npm install && cd ../task-manager && npm install && cd ../../host && npm install",
+    "build:marketing": "cd servers/marketing-dashboard && npm run build",
+    "build:weather": "cd servers/weather-app && npm run build",
+    "build:tasks": "cd servers/task-manager && npm run build",
+    "build:servers": "npm run build:marketing && npm run build:weather && npm run build:tasks",
+    "start:marketing": "cd servers/marketing-dashboard && npm start",
+    "start:weather": "cd servers/weather-app && npm start",
+    "start:tasks": "cd servers/task-manager && npm start",
+    "start:servers": "concurrently \"npm run start:marketing\" \"npm run start:weather\" \"npm run start:tasks\"",
+    "start:host": "cd host && npm run dev",
+    "dev": "concurrently \"npm run start:servers\" \"npm run start:host\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

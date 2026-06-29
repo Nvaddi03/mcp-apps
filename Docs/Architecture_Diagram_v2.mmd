@@ -1,0 +1,107 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontSize: 18px
+    fontFamily: "Inter, Segoe UI, sans-serif"
+    primaryColor: "#dbeafe"
+    primaryTextColor: "#111827"
+    primaryBorderColor: "#2563eb"
+    lineColor: "#475569"
+---
+flowchart LR
+  %% ─── Column 1: User + Host ───
+  U([👤 User])
+
+  subgraph HOST["🖥️ Host (Browser — React + Vite)"]
+    direction TB
+    H1["Chat UI<br/>ChatApp.tsx"]
+    H2["LLM Classifier<br/>gpt-4o-mini"]
+    H3["Result Renderer<br/>+ iframe mounts"]
+    H1 --> H2 --> H3
+  end
+
+  %% ─── Column 2: MCP Framework (host-side) ───
+  subgraph FW_H["🧩 MCP Framework — Host"]
+    direction TB
+    F1["McpClient<br/>(fetch + JSON-RPC)"]
+    F2["AppBridge<br/>+ PostMessageTransport"]
+    F1 -.- F2
+  end
+
+  %% ─── Column 3: Transport ───
+  subgraph NET["🔌 Transport"]
+    direction TB
+    T1["StreamableHTTP<br/>JSON-RPC 2.0"]
+    T2["MCP Methods:<br/>tools/call<br/>resources/read"]
+    T1 --- T2
+  end
+
+  %% ─── Column 4: MCP Framework (server-side) ───
+  subgraph FW_S["🧩 MCP Framework — Server"]
+    direction TB
+    G1["McpServer<br/>@modelcontextprotocol/sdk"]
+    G2["ext-apps:<br/>registerAppTool()<br/>registerAppResource()"]
+    G1 --- G2
+  end
+
+  %% ─── Column 5: Servers + Data ───
+  subgraph SRV["🗄️ MCP Servers (Node + Express)"]
+    direction TB
+    S1["📊 Marketing :3001"]
+    S2["🌤️ Weather :3002"]
+    S3["📋 Tasks :3003"]
+  end
+
+  subgraph EXT["🌐 Data Sources"]
+    direction TB
+    E1["OpenAI API"]
+    E2["Open-Meteo"]
+    E3["SQLite + Prisma"]
+  end
+
+  %% ─── Column 6: UI Bundles ───
+  subgraph UI["🎨 UI Bundles (single-file HTML)"]
+    direction TB
+    R1["Dashboard +<br/>6 chart types"]
+    R2["Weather +<br/>Map + Forecast"]
+    R3["Kanban Board"]
+  end
+
+  %% ─── Flows ───
+  U --> H1
+  H2 <--> E1
+  H3 --> F1
+  H3 --> F2
+  F1 --> T1
+  T1 --> G1
+  T2 --> G2
+  G1 --> S1
+  G1 --> S2
+  G1 --> S3
+  S1 --> E3
+  S2 --> E2
+  S1 -.ships.-> R1
+  S2 -.ships.-> R2
+  S3 -.ships.-> R3
+  R1 -.HTML.-> F2
+  R2 -.HTML.-> F2
+  R3 -.HTML.-> F2
+  F2 <-.postMessage.-> UI
+
+  %% ─── Styling ───
+  classDef user fill:#fef3c7,stroke:#d97706,stroke-width:3px,color:#000,font-weight:bold
+  classDef host fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#000
+  classDef fw fill:#fef9c3,stroke:#a16207,stroke-width:3px,color:#000,font-weight:bold
+  classDef net fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#000
+  classDef srv fill:#fed7aa,stroke:#ea580c,stroke-width:2px,color:#000
+  classDef ui fill:#ffe4e6,stroke:#be123c,stroke-width:2px,color:#000
+  classDef ext fill:#e0e7ff,stroke:#4338ca,stroke-width:2px,color:#000
+
+  class U user
+  class H1,H2,H3 host
+  class F1,F2,G1,G2 fw
+  class T1,T2 net
+  class S1,S2,S3 srv
+  class R1,R2,R3 ui
+  class E1,E2,E3 ext

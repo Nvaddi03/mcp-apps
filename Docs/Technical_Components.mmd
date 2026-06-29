@@ -1,0 +1,41 @@
+sequenceDiagram
+    autonumber
+    participant ChatApp as ChatApp.tsx
+    participant LLM as llmClassifier.ts
+    participant Client as McpClient<br/>(fetch)
+    participant Server as Express /mcp
+    participant MCP as McpServer<br/>(SDK)
+    participant Bridge as AppBridge<br/>(host)
+    participant PM as PostMessage<br/>Transport
+    participant View as App (iframe)
+
+    ChatApp->>LLM: classify(userText, tools)
+    LLM-->>ChatApp: { tool, args }
+    ChatApp->>Client: callTool("get-marketing-kpis", args)
+    Client->>Server: POST /mcp tools/call
+    Server->>MCP: dispatch to registered handler
+    MCP-->>Server: { content, _meta.ui.resourceUri }
+    Server-->>Client: JSON-RPC response
+    Client-->>ChatApp: result
+
+    ChatApp->>Client: readResource(resourceUri)
+    Client->>Server: POST /mcp resources/read
+    Server-->>Client: HTML bundle
+    Client-->>ChatApp: html
+
+    ChatApp->>Bridge: createAppInstance(html, args, result)
+    Bridge->>PM: connect(iframe.contentWindow)
+    PM->>View: initialize (JSON-RPC)
+    View-->>PM: initialized
+    PM-->>Bridge: oninitialized
+    Bridge->>View: sendToolInput(args)
+    Bridge->>View: sendToolResult(result)
+    View->>View: render React + Chart.js
+
+    Note over View,Server: Later — drill-down
+    View->>Bridge: app.callTool("get-channel-performance", ...)
+    Bridge->>Client: oncalltool → client.callTool
+    Client->>Server: POST /mcp tools/call
+    Server-->>Client: result
+    Client-->>Bridge: result
+    Bridge-->>View: response
